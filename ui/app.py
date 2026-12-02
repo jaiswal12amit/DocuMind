@@ -1,11 +1,17 @@
 import streamlit as st
 from pypdf import PdfReader
+from dotenv import load_dotenv
+
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
+
+
+load_dotenv()
 
 
 st.title("📄 DocuMind")
 
-st.write("Upload a PDF and split it into chunks.")
+st.write("Upload a PDF and create embeddings.")
 
 
 uploaded_file = st.file_uploader(
@@ -19,8 +25,6 @@ if uploaded_file is not None:
     reader = PdfReader(uploaded_file)
 
     st.success("PDF uploaded successfully!")
-
-    st.write("Number of pages:", len(reader.pages))
 
     all_text = ""
 
@@ -41,8 +45,19 @@ if uploaded_file is not None:
 
     st.write("Number of chunks:", len(chunks))
 
-    for i, chunk in enumerate(chunks):
 
-        st.subheader(f"Chunk {i + 1}")
+    embeddings = GoogleGenerativeAIEmbeddings(
+        model="gemini-embedding-001"
+    )
 
-        st.write(chunk)
+
+    first_embedding = embeddings.embed_query(chunks[0])
+
+
+    st.write("Embedding created successfully!")
+
+    st.write("Number of values:", len(first_embedding))
+
+    st.write("First 10 values:")
+
+    st.write(first_embedding[:10])
